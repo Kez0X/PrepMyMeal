@@ -12,6 +12,7 @@ import {
   UserCircle,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import { usePartnerPresence } from "@/hooks/usePartnerPresence";
 import type { Profile } from "@/types";
 import Image from "next/image";
 
@@ -24,12 +25,17 @@ const NAV_LINKS = [
 
 interface NavbarProps {
   profile: Profile | null;
+  userId: string;
+  coupleId: string | null;
+  partnerId: string | null;
+  partnerProfile: { display_name: string; avatar_url: string | null } | null;
 }
 
-export function Navbar({ profile }: NavbarProps) {
+export function Navbar({ profile, userId, coupleId, partnerId, partnerProfile }: NavbarProps) {
   const pathname = usePathname();
   const router = useRouter();
   const supabase = createClient();
+  const isPartnerOnline = usePartnerPresence(userId, partnerId, coupleId);
 
   async function handleSignOut() {
     await supabase.auth.signOut();
@@ -74,6 +80,28 @@ export function Navbar({ profile }: NavbarProps) {
             );
           })}
         </nav>
+
+        {/* Indicateur partenaire en ligne */}
+        {partnerProfile && isPartnerOnline && (
+          <div className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-medium shrink-0">
+            <span className="relative flex h-2 w-2">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
+            </span>
+            {partnerProfile.avatar_url ? (
+              <Image
+                src={partnerProfile.avatar_url}
+                alt={partnerProfile.display_name}
+                width={16}
+                height={16}
+                className="rounded-full object-cover"
+              />
+            ) : (
+              <UserCircle size={14} />
+            )}
+            <span>{partnerProfile.display_name}</span>
+          </div>
+        )}
 
         {/* Profil + déconnexion */}
         <div className="flex items-center gap-2 shrink-0">
