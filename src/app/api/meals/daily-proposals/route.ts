@@ -4,7 +4,7 @@ import { fetchDailyProposals } from "@/lib/api/themealdb";
 
 export const maxDuration = 30;
 
-export async function GET() {
+export async function GET(request: Request) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: "Non autorisé" }, { status: 401 });
@@ -17,6 +17,16 @@ export async function GET() {
   if (!member) return NextResponse.json({ error: "Pas de couple" }, { status: 400 });
 
   const today = new Date().toISOString().split("T")[0];
+  const refresh = new URL(request.url).searchParams.get("refresh") === "true";
+
+  // Si refresh demandé, supprimer les propositions du jour
+  if (refresh) {
+    await supabase
+      .from("daily_api_proposals")
+      .delete()
+      .eq("couple_id", member.couple_id)
+      .eq("proposed_date", today);
+  }
 
   // Vérifier si des propositions existent déjà aujourd'hui
   const { data: existing } = await supabase
@@ -25,7 +35,7 @@ export async function GET() {
     .eq("couple_id", member.couple_id)
     .eq("proposed_date", today);
 
-  if (existing && existing.length >= 10) {
+  if (!refresh && existing && existing.length >= 10) {
     return NextResponse.json(existing.map((p) => p.meals));
   }
 

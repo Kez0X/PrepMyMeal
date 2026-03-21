@@ -6,7 +6,7 @@ import type { Meal } from "@/types";
 import { MealCard } from "./MealCard";
 import { MealForm } from "./MealForm";
 import { AddToCalendarDialog } from "./AddToCalendarDialog";
-import { Plus, Loader2, RefreshCw, ChefHat, User } from "lucide-react";
+import { Plus, Loader2, Shuffle, ChefHat, User } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils/cn";
 
@@ -27,14 +27,27 @@ export function MealsClient({ userId, partnerFirstJoined }: MealsClientProps) {
   const [activeTab, setActiveTab] = useState<Tab>("proposals");
   const [showForm, setShowForm] = useState(false);
   const [calendarMeal, setCalendarMeal] = useState<Meal | null>(null);
+  const [shuffling, setShuffling] = useState(false);
   const queryClient = useQueryClient();
 
   // Propositions API du jour
-  const { data: proposals = [], isLoading: proposalsLoading, refetch: refetchProposals } = useQuery<Meal[]>({
+  const { data: proposals = [], isLoading: proposalsLoading } = useQuery<Meal[]>({
     queryKey: ["meals", "proposals"],
     queryFn: () => fetch("/api/meals/daily-proposals").then((r) => r.json()),
     enabled: activeTab === "proposals",
   });
+
+  async function handleShuffle() {
+    setShuffling(true);
+    try {
+      await fetch("/api/meals/daily-proposals?refresh=true");
+      await queryClient.invalidateQueries({ queryKey: ["meals", "proposals"] });
+    } catch {
+      toast.error("Erreur lors du tirage");
+    } finally {
+      setShuffling(false);
+    }
+  }
 
   // Repas des utilisateurs
   const { data: userMeals = [], isLoading: userMealsLoading } = useQuery<Meal[]>({
@@ -97,18 +110,19 @@ export function MealsClient({ userId, partnerFirstJoined }: MealsClientProps) {
         ))}
       </div>
 
-      {/* Propositions : bouton refresh */}
+      {/* Propositions : bouton nouveau tirage */}
       {activeTab === "proposals" && (
         <div className="flex items-center justify-between mb-4">
-          <p className="text-sm text-gray-500">
-            10 repas de saison proposés chaque jour
-          </p>
+          <p className="text-sm text-gray-500">10 repas de saison du jour</p>
           <button
-            onClick={() => refetchProposals()}
-            className="flex items-center gap-1.5 text-sm text-gray-500 hover:text-gray-700"
+            onClick={handleShuffle}
+            disabled={shuffling}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-sm font-medium bg-emerald-500 text-white hover:bg-emerald-600 active:scale-95 transition-all disabled:opacity-60 shadow-sm shadow-emerald-200"
           >
-            <RefreshCw size={14} />
-            Actualiser
+            {shuffling
+              ? <Loader2 size={14} className="animate-spin" />
+              : <Shuffle size={14} />}
+            Nouveau tirage
           </button>
         </div>
       )}

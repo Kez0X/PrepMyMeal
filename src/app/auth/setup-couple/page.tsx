@@ -3,7 +3,11 @@ import { BlobBackground } from "@/components/shared/BlobBackground";
 import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 
-export default async function SetupCouplePage() {
+export default async function SetupCouplePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+}) {
   const supabase = await createClient();
   const {
     data: { user },
@@ -19,6 +23,9 @@ export default async function SetupCouplePage() {
     .single();
 
   if (member) redirect("/calendar");
+
+  const { code } = await searchParams;
+  const initialCode = typeof code === "string" ? code.toUpperCase() : undefined;
 
   return (
     <div className="min-h-screen flex items-center justify-center p-4" style={{ background: "#fef9f0" }}>
@@ -36,7 +43,7 @@ export default async function SetupCouplePage() {
             Connectez votre compte avec votre partenaire pour partager repas et sorties
           </p>
         </div>
-        <SetupCoupleForm userId={user.id} />
+        <SetupCoupleForm userId={user.id} initialCode={initialCode} />
       </div>
     </div>
   );

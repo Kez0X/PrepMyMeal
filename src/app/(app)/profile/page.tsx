@@ -42,6 +42,7 @@ export default async function ProfilePage() {
       partner={partner as { id: string; display_name: string; avatar_url: string | null; email: string } | null}
       userId={user.id}
       inviteCode={inviteCode}
+      hasCouple={!!couple}
     />
   );
 }

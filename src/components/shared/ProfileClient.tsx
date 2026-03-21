@@ -3,7 +3,8 @@
 import { useState } from "react";
 import type { Profile } from "@/types";
 import { ImageUpload } from "./ImageUpload";
-import { UserCircle, Users, Copy, Check } from "lucide-react";
+import { SetupCoupleForm } from "./SetupCoupleForm";
+import { UserCircle, Users, Copy, Check, Link } from "lucide-react";
 import { toast } from "sonner";
 import Image from "next/image";
 
@@ -12,13 +13,15 @@ interface ProfileClientProps {
   partner: { id: string; display_name: string; avatar_url: string | null; email: string } | null;
   userId: string;
   inviteCode: string | null;
+  hasCouple: boolean;
 }
 
-export function ProfileClient({ profile, partner, userId, inviteCode }: ProfileClientProps) {
+export function ProfileClient({ profile, partner, userId, inviteCode, hasCouple }: ProfileClientProps) {
   const [name, setName] = useState(profile?.display_name ?? "");
   const [avatarUrl, setAvatarUrl] = useState<string | null>(profile?.avatar_url ?? null);
   const [loading, setLoading] = useState(false);
   const [codeCopied, setCodeCopied] = useState(false);
+  const [linkCopied, setLinkCopied] = useState(false);
 
   async function handleSave() {
     if (!name.trim()) {
@@ -44,6 +47,15 @@ export function ProfileClient({ profile, partner, userId, inviteCode }: ProfileC
     await navigator.clipboard.writeText(inviteCode);
     setCodeCopied(true);
     setTimeout(() => setCodeCopied(false), 2000);
+  }
+
+  async function copyLink() {
+    if (!inviteCode) return;
+    const url = `${window.location.origin}/auth/setup-couple?code=${inviteCode}`;
+    await navigator.clipboard.writeText(url);
+    setLinkCopied(true);
+    setTimeout(() => setLinkCopied(false), 2000);
+    toast.success("Lien copié !");
   }
 
   return (
@@ -121,26 +133,43 @@ export function ProfileClient({ profile, partner, userId, inviteCode }: ProfileC
               <p className="text-xs text-gray-500">{partner.email}</p>
             </div>
           </div>
-        ) : (
+        ) : hasCouple ? (
           <div className="space-y-3">
             <p className="text-sm text-gray-500">
               Ton partenaire n&apos;a pas encore rejoint. Partage ce code :
             </p>
             {inviteCode ? (
-              <div className="flex items-center gap-3">
-                <div className="flex-1 bg-gray-100 rounded-xl px-4 py-3 font-mono text-xl font-bold tracking-widest text-center text-gray-800">
-                  {inviteCode}
+              <>
+                <div className="flex items-center gap-3">
+                  <div className="flex-1 bg-gray-100 rounded-xl px-4 py-3 font-mono text-xl font-bold tracking-widest text-center text-gray-800">
+                    {inviteCode}
+                  </div>
+                  <button
+                    onClick={copyCode}
+                    title="Copier le code"
+                    className="p-3 bg-emerald-100 text-emerald-700 rounded-xl hover:bg-emerald-200 transition-colors"
+                  >
+                    {codeCopied ? <Check size={18} /> : <Copy size={18} />}
+                  </button>
                 </div>
                 <button
-                  onClick={copyCode}
-                  className="p-3 bg-emerald-100 text-emerald-700 rounded-xl hover:bg-emerald-200 transition-colors"
+                  onClick={copyLink}
+                  className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-emerald-200 text-emerald-700 text-sm font-medium hover:bg-emerald-50 transition-colors"
                 >
-                  {codeCopied ? <Check size={18} /> : <Copy size={18} />}
+                  {linkCopied ? <Check size={15} /> : <Link size={15} />}
+                  {linkCopied ? "Lien copié !" : "Copier le lien d'invitation"}
                 </button>
-              </div>
+              </>
             ) : (
               <p className="text-sm text-gray-400">Code indisponible</p>
             )}
+          </div>
+        ) : (
+          <div className="space-y-4">
+            <p className="text-sm text-gray-500">
+              Tu n&apos;es dans aucun couple. Crée-en un ou rejoins celui de ton partenaire :
+            </p>
+            <SetupCoupleForm userId={userId} />
           </div>
         )}
       </div>

@@ -8,15 +8,16 @@ import { Users, Plus, LogIn } from "lucide-react";
 
 interface SetupCoupleFormProps {
   userId: string;
+  initialCode?: string;
 }
 
 function generateInviteCode(): string {
   return Math.random().toString(36).substring(2, 10).toUpperCase();
 }
 
-export function SetupCoupleForm({ userId }: SetupCoupleFormProps) {
-  const [mode, setMode] = useState<"choose" | "create" | "join">("choose");
-  const [inviteCode, setInviteCode] = useState("");
+export function SetupCoupleForm({ userId, initialCode }: SetupCoupleFormProps) {
+  const [mode, setMode] = useState<"choose" | "create" | "join">(initialCode ? "join" : "choose");
+  const [inviteCode, setInviteCode] = useState(initialCode ?? "");
   const [generatedCode, setGeneratedCode] = useState("");
   const [loading, setLoading] = useState(false);
   const router = useRouter();
