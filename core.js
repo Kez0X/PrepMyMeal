@@ -148,7 +148,7 @@
   const euros = (n) => n.toLocaleString("fr-FR", { style: "currency", currency: "EUR" });
 
   window.Repas = {
-    PORTIONS, PORTIONS_TOTAL, DAYS, AISLES,
+    PORTIONS, PORTIONS_TOTAL, DAYS, AISLES, anonKey: SUPABASE_ANON,
     captureKeyFromUrl, getKey, setKey, KeyError,
     weekStart, todayIndex, iso,
     api, index, nutrition, formatQty, shoppingList, proposals, euros,
