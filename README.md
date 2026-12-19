@@ -1,36 +1,22 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# PrepMyMeal (v2)
 
-## Getting Started
+Menus de la semaine et liste de courses partagée, pour deux.
 
-First, run the development server:
+- **Semaine** : 10 propositions chaque semaine (on évite les plats des 3 dernières semaines, on favorise la saison). On en choisit jusqu'à 7 : un dîner pour deux + le déjeuner de Luka le lendemain (≈ 2,7 portions par plat).
+- **Courses** : liste générée et regroupée par rayon, cases cochées partagées entre les téléphones, articles libres.
+- **Recettes** : macros et coût estimé par portion.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+Application statique (HTML/JS, sans build), publiée sur GitHub Pages. Le tableau de bord
+[PhoneDash](https://github.com/Kez0X/PhoneDash) réutilise `core.js`.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Données
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Schéma `repas` dans le projet Supabase de Pingo (isolé : aucune table exposée, accès par les
+fonctions `public.repas_*` avec la clé du foyer).
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- `supabase/repas/schema.sql` : tables et fonctions (idempotent)
+- `supabase/repas/catalogue.py` : ingrédients et recettes → `python3 -I catalogue.py > seed.sql`
 
-## Learn More
+La clé du foyer se saisit une fois par appareil, ou via un lien `…/PrepMyMeal/#cle=…`.
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+L'ancienne version Next.js est conservée dans la branche `v1-nextjs`.

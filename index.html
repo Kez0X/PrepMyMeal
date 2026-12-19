@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f1115">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.svg">
+  <link rel="stylesheet" href="style.css">
+  <title>PrepMyMeal</title>
+</head>
+<body>
+  <header class="top">
+    <button id="prev-week" class="ghost" aria-label="Semaine précédente">‹</button>
+    <div class="week">
+      <strong id="week-label">Cette semaine</strong>
+      <span id="week-meta" class="muted"></span>
+    </div>
+    <button id="next-week" class="ghost" aria-label="Semaine suivante">›</button>
+  </header>
+
+  <main>
+    <section id="tab-semaine" class="tab"></section>
+    <section id="tab-courses" class="tab" hidden></section>
+    <section id="tab-recettes" class="tab" hidden></section>
+  </main>
+
+  <nav class="tabs">
+    <button data-tab="semaine" class="active">🍽️<span>Semaine</span></button>
+    <button data-tab="courses">🛒<span>Courses</span></button>
+    <button data-tab="recettes">📖<span>Recettes</span></button>
+  </nav>
+
+  <!-- Fiche recette / choix d'un plat -->
+  <dialog id="sheet" class="sheet">
+    <div id="sheet-body"></div>
+    <form method="dialog"><button class="ghost close">Fermer</button></form>
+  </dialog>
+
+  <!-- Clé du foyer -->
+  <dialog id="key-dialog" class="sheet">
+    <form method="dialog" id="key-form">
+      <h2>Clé du foyer</h2>
+      <p class="muted">Elle protège vos menus et votre liste. À saisir une seule fois sur chaque téléphone.</p>
+      <input name="key" autocomplete="off" placeholder="Colle la clé ici" required>
+      <p id="key-error" class="error"></p>
+      <button class="primary" value="ok">Valider</button>
+    </form>
+  </dialog>
+
+  <script src="core.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
