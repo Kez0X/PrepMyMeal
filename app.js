@@ -85,7 +85,7 @@
         <p class="intro">Choisis les plats de la semaine <span class="muted">(${selected.size}/7)</span>. Chaque plat fait le dîner pour vous deux et ton déjeuner du lendemain.</p>
         ${props.map((r) => recipeCard(r, `<span class="pick ${selected.has(r.slug) ? "on" : ""}">${selected.has(r.slug) ? "✓" : "+"}</span>`)).join("")}
         <button class="ghost wide" id="more">Voir tout le catalogue</button>
-        <div class="sticky"><button class="primary wide" id="validate" ${selected.size ? "" : "disabled"}>Valider ${selected.size || ""} plat${selected.size > 1 ? "s" : ""}</button></div>`;
+        ${selected.size ? `<div class="sticky"><button class="primary wide" id="validate">Valider ${selected.size} plat${selected.size > 1 ? "s" : ""}</button></div>` : ""}`;
       el.querySelectorAll(".recipe").forEach((c) => c.addEventListener("click", () => {
         const s = c.dataset.slug;
         if (selected.has(s)) selected.delete(s);
@@ -93,7 +93,7 @@
         renderWeek();
       }));
       $("#more").onclick = () => pickRecipe(null, (slug) => { if (selected.size < 7) selected.add(slug); renderWeek(); });
-      $("#validate").onclick = async () => {
+      if (selected.size) $("#validate").onclick = async () => {
         const slugs = [...selected];
         while (slugs.length < 7) slugs.push(null);
         await save(slugs);
