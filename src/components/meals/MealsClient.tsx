@@ -6,11 +6,11 @@ import type { Meal } from "@/types";
 import { MealCard } from "./MealCard";
 import { MealForm } from "./MealForm";
 import { AddToCalendarDialog } from "./AddToCalendarDialog";
-import { Plus, Loader2, Shuffle, ChefHat, User } from "lucide-react";
+import { Plus, Loader2, Shuffle, ChefHat, User, Users } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils/cn";
 
-type Tab = "proposals" | "partner" | "mine";
+type Tab = "proposals" | "all" | "partner" | "mine";
 
 interface MealsClientProps {
   userId: string;
@@ -19,6 +19,7 @@ interface MealsClientProps {
 
 const TABS: { id: Tab; label: string; icon: React.ElementType }[] = [
   { id: "proposals", label: "Propositions du jour", icon: ChefHat },
+  { id: "all", label: "Toutes nos idées", icon: Users },
   { id: "partner", label: "Idées de ta moitiée", icon: User },
   { id: "mine", label: "Mes idées", icon: User },
 ];
@@ -26,6 +27,7 @@ const TABS: { id: Tab; label: string; icon: React.ElementType }[] = [
 export function MealsClient({ userId, partnerFirstJoined }: MealsClientProps) {
   const [activeTab, setActiveTab] = useState<Tab>("proposals");
   const [showForm, setShowForm] = useState(false);
+  const [editMeal, setEditMeal] = useState<Meal | null>(null);
   const [calendarMeal, setCalendarMeal] = useState<Meal | null>(null);
   const [shuffling, setShuffling] = useState(false);
   const queryClient = useQueryClient();
@@ -70,6 +72,7 @@ export function MealsClient({ userId, partnerFirstJoined }: MealsClientProps) {
 
   const displayedMeals =
     activeTab === "proposals" ? proposals :
+    activeTab === "all" ? userMeals :
     activeTab === "mine" ? myMeals :
     partnerMeals;
 
@@ -149,6 +152,7 @@ export function MealsClient({ userId, partnerFirstJoined }: MealsClientProps) {
               currentUserId={userId}
               partnerFirstJoined={partnerFirstJoined}
               onAddToCalendar={setCalendarMeal}
+              onEdit={meal.created_by === userId ? () => setEditMeal(meal) : undefined}
               onDelete={
                 meal.created_by === userId
                   ? (id) => deleteMutation.mutate(id)
@@ -162,6 +166,13 @@ export function MealsClient({ userId, partnerFirstJoined }: MealsClientProps) {
       {/* Dialogs */}
       {showForm && (
         <MealForm userId={userId} onClose={() => setShowForm(false)} />
+      )}
+      {editMeal && (
+        <MealForm
+          userId={userId}
+          initialData={editMeal}
+          onClose={() => setEditMeal(null)}
+        />
       )}
       {calendarMeal && (
         <AddToCalendarDialog

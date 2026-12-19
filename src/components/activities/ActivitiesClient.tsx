@@ -26,6 +26,7 @@ const TABS: { id: Tab; label: string; icon: React.ElementType }[] = [
 export function ActivitiesClient({ userId, partnerFirstJoined }: ActivitiesClientProps) {
   const [activeTab, setActiveTab] = useState<Tab>("all");
   const [showForm, setShowForm] = useState(false);
+  const [editActivity, setEditActivity] = useState<Activity | null>(null);
   const [calendarActivity, setCalendarActivity] = useState<Activity | null>(null);
   const queryClient = useQueryClient();
 
@@ -102,6 +103,7 @@ export function ActivitiesClient({ userId, partnerFirstJoined }: ActivitiesClien
               currentUserId={userId}
               partnerFirstJoined={partnerFirstJoined}
               onAddToCalendar={setCalendarActivity}
+              onEdit={activity.created_by === userId ? () => setEditActivity(activity) : undefined}
               onDelete={
                 activity.created_by === userId
                   ? (id) => deleteMutation.mutate(id)
@@ -114,6 +116,13 @@ export function ActivitiesClient({ userId, partnerFirstJoined }: ActivitiesClien
 
       {showForm && (
         <ActivityForm userId={userId} onClose={() => setShowForm(false)} />
+      )}
+      {editActivity && (
+        <ActivityForm
+          userId={userId}
+          initialData={editActivity}
+          onClose={() => setEditActivity(null)}
+        />
       )}
       {calendarActivity && (
         <AddActivityToCalendarDialog

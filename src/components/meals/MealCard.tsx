@@ -3,7 +3,7 @@
 import type { Meal, Profile } from "@/types";
 import { EVENT_COLOR_CLASSES, EVENT_COLOR_DOT } from "@/lib/utils/colors";
 import Image from "next/image";
-import { CalendarPlus, ChevronDown, ChevronUp, Trash2, ExternalLink, UtensilsCrossed } from "lucide-react";
+import { CalendarPlus, ChevronDown, ChevronUp, Trash2, Pencil, ExternalLink, UtensilsCrossed } from "lucide-react";
 import { useState } from "react";
 import { cn } from "@/lib/utils/cn";
 
@@ -12,6 +12,7 @@ interface MealCardProps {
   currentUserId: string;
   partnerFirstJoined: boolean;
   onAddToCalendar: (meal: Meal) => void;
+  onEdit?: () => void;
   onDelete?: (id: string) => void;
 }
 
@@ -21,7 +22,7 @@ function getColor(meal: Meal, currentUserId: string, partnerFirstJoined: boolean
   return partnerFirstJoined ? "blue" : "pink";
 }
 
-export function MealCard({ meal, currentUserId, partnerFirstJoined, onAddToCalendar, onDelete }: MealCardProps) {
+export function MealCard({ meal, currentUserId, partnerFirstJoined, onAddToCalendar, onEdit, onDelete }: MealCardProps) {
   const [expanded, setExpanded] = useState(false);
   const color = getColor(meal, currentUserId, partnerFirstJoined);
   const canDelete = meal.created_by === currentUserId || meal.is_api_proposal === false;
@@ -50,6 +51,15 @@ export function MealCard({ meal, currentUserId, partnerFirstJoined, onAddToCalen
             >
               <CalendarPlus size={16} />
             </button>
+            {onEdit && (
+              <button
+                onClick={onEdit}
+                className="p-1.5 text-gray-400 hover:text-blue-500 hover:bg-blue-50 rounded-lg transition-colors"
+                title="Modifier"
+              >
+                <Pencil size={16} />
+              </button>
+            )}
             {onDelete && (
               <button
                 onClick={() => onDelete(meal.id)}

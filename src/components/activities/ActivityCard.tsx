@@ -3,7 +3,7 @@
 import type { Activity } from "@/types";
 import { EVENT_COLOR_DOT } from "@/lib/utils/colors";
 import Image from "next/image";
-import { CalendarPlus, Trash2, ExternalLink, Footprints, Euro } from "lucide-react";
+import { CalendarPlus, Trash2, Pencil, ExternalLink, Footprints, Euro } from "lucide-react";
 import { cn } from "@/lib/utils/cn";
 
 interface ActivityCardProps {
@@ -11,6 +11,7 @@ interface ActivityCardProps {
   currentUserId: string;
   partnerFirstJoined: boolean;
   onAddToCalendar: (activity: Activity) => void;
+  onEdit?: () => void;
   onDelete?: (id: string) => void;
 }
 
@@ -19,7 +20,7 @@ function getColor(activity: Activity, currentUserId: string, partnerFirstJoined:
   return partnerFirstJoined ? "blue" : "pink";
 }
 
-export function ActivityCard({ activity, currentUserId, partnerFirstJoined, onAddToCalendar, onDelete }: ActivityCardProps) {
+export function ActivityCard({ activity, currentUserId, partnerFirstJoined, onAddToCalendar, onEdit, onDelete }: ActivityCardProps) {
   const color = getColor(activity, currentUserId, partnerFirstJoined);
   const hasBudget = activity.budget_min != null || activity.budget_max != null;
 
@@ -49,6 +50,15 @@ export function ActivityCard({ activity, currentUserId, partnerFirstJoined, onAd
             >
               <CalendarPlus size={16} />
             </button>
+            {onEdit && (
+              <button
+                onClick={onEdit}
+                className="p-1.5 text-gray-400 hover:text-blue-500 hover:bg-blue-50 rounded-lg transition-colors"
+                title="Modifier"
+              >
+                <Pencil size={16} />
+              </button>
+            )}
             {onDelete && (
               <button
                 onClick={() => onDelete(activity.id)}
